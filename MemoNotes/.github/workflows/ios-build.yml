@@ -1,0 +1,107 @@
+name: Build MemoNotes iOS IPA
+
+on:
+  workflow_dispatch:
+    inputs:
+      bundle_id_suffix:
+        description: 'Bundle ID 后缀，避免和手机上已有 App 冲突（字母/数字/点/短横线）'
+        required: false
+        default: 'sideload'
+        type: string
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-14
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Restore app icon
+        run: |
+          mkdir -p MemoNotes/MemoNotes/Assets.xcassets/AppIcon.appiconset
+          python3 - <<'PY'
+          import struct, zlib
+          w = h = 1024
+          def chunk(tag, data):
+              return struct.pack('>I', len(data)) + tag + data + struct.pack('>I', zlib.crc32(tag + data) & 0xffffffff)
+          raw = b''.join(b'\x00' + bytes((20, 100, 230)) * w for _ in range(h))
+          png = b'\x89PNG\r\n\x1a\n'
+          png += chunk(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 2, 0, 0, 0))
+          png += chunk(b'IDAT', zlib.compress(raw, 9))
+          png += chunk(b'IEND', b'')
+          open('MemoNotes/MemoNotes/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png', 'wb').write(png)
+          PY
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Validate inputs
+        env:
+          BUNDLE_ID_SUFFIX: "${{ inputs.bundle_id_suffix || 'sideload' }}"
+        run: |
+          if [ -z "$BUNDLE_ID_SUFFIX" ]; then
+            echo "bundle_id_suffix 不能为空"
+            exit 1
+          fi
+          if [[ ! "$BUNDLE_ID_SUFFIX" =~ ^[A-Za-z0-9.-]+$ ]]; then
+            echo "bundle_id_suffix 只能包含字母、数字、点和短横线"
+            exit 1
+          fi
+          echo "BUNDLE_ID=com.workbuddy.MemoNotes.$BUNDLE_ID_SUFFIX" >> "$GITHUB_ENV"
+
+      - name: Build unsigned iOS app
+        working-directory: ./MemoNotes
+        run: |
+          xcodebuild \
+            -project MemoNotes.xcodeproj \
+            -target MemoNotes \
+            -configuration Release \
+            -sdk iphoneos \
+            SYMROOT="$PWD/build" \
+            PRODUCT_BUNDLE_IDENTIFIER="$BUNDLE_ID" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Verify app bundle
+        working-directory: ./MemoNotes
+        run: |
+          test -d build/Release-iphoneos/MemoNotes.app
+          ls -lh build/Release-iphoneos/MemoNotes.app/MemoNotes
+
+      - name: Package unsigned IPA
+        working-directory: ./MemoNotes
+        run: |
+          mkdir -p build/Payload
+          cp -R build/Release-iphoneos/MemoNotes.app build/Payload/MemoNotes.app
+          cd build
+          zip -qry MemoNotes.ipa Payload
+          shasum -a 256 MemoNotes.ipa
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MemoNotes-sideload-${{ github.run_number }}
+          path: MemoNotes/build/MemoNotes.ipa
+          if-no-files-found: error
+
+      - name: Publish IPA to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: MemoNotes sideload build ${{ github.run_number }}
+          body: |
+            Unsigned IPA for free Apple ID sideloading.
+            Bundle ID: com.workbuddy.MemoNotes.${{ inputs.bundle_id_suffix || 'sideload' }}
+            Sign with Sideloadly / iloader / AltStore before installing.
+          files: MemoNotes/build/MemoNotes.ipa
+          fail_on_unmatched_files: true

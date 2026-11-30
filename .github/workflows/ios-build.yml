@@ -60,6 +60,7 @@ jobs:
       - name: Build unsigned iOS app
         working-directory: ./MemoNotes
         run: |
+          set +e
           xcodebuild \
             -project MemoNotes.xcodeproj \
             -target MemoNotes \
@@ -70,7 +71,15 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
-            build
+            build 2>&1 | tee xcodebuild.log
+          status=${PIPESTATUS[0]}
+          set -e
+          if [ "$status" -ne 0 ]; then
+            grep -E "error:|fatal error:" xcodebuild.log | head -30 | while IFS= read -r line; do
+              echo "::error::$line"
+            done || true
+            exit "$status"
+          fi
 
       - name: Verify app bundle
         working-directory: ./MemoNotes

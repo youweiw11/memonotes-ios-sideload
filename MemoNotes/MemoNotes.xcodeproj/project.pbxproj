@@ -229,8 +229,6 @@
 				A00000000000000000000023 /* MemoStore.swift in Sources */,
 				A00000000000000000000024 /* MemoListView.swift in Sources */,
 				A00000000000000000000025 /* MemoEditorView.swift in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
 				A00000000000000000000060 /* LedgerRecord.swift in Sources */,
 				A00000000000000000000061 /* WaterRecord.swift in Sources */,
 				A00000000000000000000062 /* HoldingRecord.swift in Sources */,
@@ -249,6 +247,8 @@
 				A0000000000000000000006F /* HoldingsView.swift in Sources */,
 				A00000000000000000000070 /* ImageProcessView.swift in Sources */,
 				A00000000000000000000071 /* DiceView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 

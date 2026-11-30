@@ -25,6 +25,20 @@ struct WaterView: View {
         return min(Double(todayTotal) / Double(target) * 100, 100)
     }
 
+    private var recentDailyStats: [WaterDayStat] {
+        let calendar = Calendar.current
+        let today = Date()
+        var result: [WaterDayStat] = []
+        for offset in stride(from: 6, through: 0, by: -1) {
+            guard let day = calendar.date(byAdding: .day, value: -offset, to: today) else { continue }
+            let key = DateHelpers.todayString(day)
+            let items = store.records.filter { $0.date == key }
+            let total = items.reduce(0) { $0 + $1.amount }
+            result.append(WaterDayStat(date: key, total: total, count: items.count))
+        }
+        return result
+    }
+
     private var groups: [WaterGroup] {
         let grouped = Dictionary(grouping: store.records) { $0.date }
         return grouped.keys.sorted(by: >).map { date in
@@ -92,6 +106,32 @@ struct WaterView: View {
                             customAmount = ""
                         }
                     }
+                }
+            }
+
+            Section("每日饮水量（近 7 天）") {
+                ForEach(recentDailyStats) { day in
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack {
+                            Text(DateHelpers.dateLabel(day.date))
+                                .font(.subheadline.weight(day.date == DateHelpers.todayString() ? .semibold : .regular))
+                            Spacer()
+                            Text("\(day.total) ml")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(day.total >= target ? .cyan : .primary)
+                        }
+                        GeometryReader { geo in
+                            ZStack(alignment: .leading) {
+                                Rectangle().fill(Color.cyan.opacity(0.12))
+                                Rectangle()
+                                    .fill(Color.cyan)
+                                    .frame(width: geo.size.width * CGFloat(min(Double(day.total) / Double(max(target, 1)), 1)))
+                            }
+                            .clipShape(RoundedRectangle(cornerRadius: 4))
+                        }
+                        .frame(height: 6)
+                    }
+                    .padding(.vertical, 2)
                 }
             }
 
@@ -171,6 +211,13 @@ struct WaterView: View {
             }
         }
     }
+}
+
+private struct WaterDayStat: Identifiable {
+    let date: String
+    let total: Int
+    let count: Int
+    var id: String { date }
 }
 
 private struct WaterGroup: Identifiable {

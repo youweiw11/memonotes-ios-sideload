@@ -9,6 +9,11 @@ struct HoldingsView: View {
     @State private var presetName = ""
     @State private var expandedSymbols: Set<String> = []
 
+    @State private var isRefreshing = false
+    @State private var refreshMessage = "尚未更新行情"
+    @AppStorage("workbuddy-holdings-auto-refresh") private var autoRefresh = true
+    @AppStorage("workbuddy-holdings-last-refresh") private var lastRefreshTime: Double = 0
+
     @State private var showQuoteEditor = false
     @State private var quoteSymbol = ""
     @State private var quoteName = ""
@@ -26,6 +31,38 @@ struct HoldingsView: View {
 
     var body: some View {
         List {
+            Section("行情") {
+                HStack {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(refreshMessage)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        if let time = store.quotes.map(\.updatedAt).max() {
+                            Text("行情时间 \(DateHelpers.timeText(time))")
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    Spacer()
+                    Button {
+                        Task { await refreshQuotes() }
+                    } label: {
+                        if isRefreshing {
+                            ProgressView()
+                        } else {
+                            Image(systemName: "arrow.clockwise")
+                        }
+                    }
+                    .buttonStyle(.bordered)
+                    .disabled(isRefreshing)
+                }
+                Toggle("进入时自动更新股价", isOn: $autoRefresh)
+                    .font(.caption)
+                Text("自动更新会覆盖现价与昨收，费率设置保持不变。")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+
             if summaries.isEmpty {
                 Section {
                     Text("还没有持仓流水，点右上角记一笔。")
@@ -156,6 +193,14 @@ struct HoldingsView: View {
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
                 Button {
+                    Task { await refreshQuotes() }
+                } label: {
+                    Image(systemName: "arrow.clockwise")
+                }
+                .disabled(isRefreshing)
+            }
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Button {
                     openTrade(symbol: "", name: "")
                 } label: {
                     Image(systemName: "plus")
@@ -191,6 +236,43 @@ struct HoldingsView: View {
             Button("确定", role: .cancel) {}
         } message: {
             Text(quoteError)
+        }
+        .task {
+            if autoRefresh {
+                await refreshQuotes(automatic: true)
+            }
+        }
+    }
+
+    private func refreshQuotes(automatic: Bool = false) async {
+        let symbols = await MainActor.run {
+            Array(Set(store.records.map { $0.symbol.uppercased() })).sorted()
+        }
+        guard !symbols.isEmpty else { return }
+
+        if automatic {
+            let now = Date().timeIntervalSince1970
+            if now - lastRefreshTime < 120 { return }
+        }
+
+        await MainActor.run { isRefreshing = true }
+        do {
+            let snapshots = try await QuoteService.fetch(symbols: symbols)
+            await MainActor.run {
+                store.applyQuotes(snapshots)
+                isRefreshing = false
+                lastRefreshTime = Date().timeIntervalSince1970
+                if snapshots.isEmpty {
+                    refreshMessage = "未获取到行情，请稍后重试"
+                } else {
+                    refreshMessage = "已更新 \(snapshots.count) 个标的 · \(DateHelpers.timeText(Date()))"
+                }
+            }
+        } catch {
+            await MainActor.run {
+                isRefreshing = false
+                refreshMessage = "行情更新失败：\(error.localizedDescription)"
+            }
         }
     }
 

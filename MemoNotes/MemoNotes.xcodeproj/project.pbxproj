@@ -32,6 +32,8 @@
 		A0000000000000000000006F /* HoldingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000004F /* HoldingsView.swift */; };
 		A00000000000000000000070 /* ImageProcessView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000050 /* ImageProcessView.swift */; };
 		A00000000000000000000071 /* DiceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000051 /* DiceView.swift */; };
+		A00000000000000000000072 /* PhotoViewer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000052 /* PhotoViewer.swift */; };
+		A00000000000000000000073 /* QuoteService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000053 /* QuoteService.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -61,6 +63,8 @@
 		A0000000000000000000004F /* HoldingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoldingsView.swift; sourceTree = "<group>"; };
 		A00000000000000000000050 /* ImageProcessView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageProcessView.swift; sourceTree = "<group>"; };
 		A00000000000000000000051 /* DiceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiceView.swift; sourceTree = "<group>"; };
+		A00000000000000000000052 /* PhotoViewer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoViewer.swift; sourceTree = "<group>"; };
+		A00000000000000000000053 /* QuoteService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuoteService.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -125,6 +129,7 @@
 				A00000000000000000000047 /* WaterStore.swift */,
 				A00000000000000000000048 /* HoldingsStore.swift */,
 				A00000000000000000000013 /* MemoStore.swift */,
+				A00000000000000000000053 /* QuoteService.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -139,6 +144,7 @@
 				A00000000000000000000051 /* DiceView.swift */,
 				A00000000000000000000014 /* MemoListView.swift */,
 				A00000000000000000000015 /* MemoEditorView.swift */,
+				A00000000000000000000052 /* PhotoViewer.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -247,6 +253,8 @@
 				A0000000000000000000006F /* HoldingsView.swift in Sources */,
 				A00000000000000000000070 /* ImageProcessView.swift in Sources */,
 				A00000000000000000000071 /* DiceView.swift in Sources */,
+				A00000000000000000000072 /* PhotoViewer.swift in Sources */,
+				A00000000000000000000073 /* QuoteService.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -14,6 +14,8 @@ struct ImageProcessView: View {
     @State private var loading = false
     @State private var loadFailedCount = 0
     @State private var showLoadAlert = false
+    @State private var viewerImages: [UIImage]?
+    @State private var viewerIndex = 0
 
     var body: some View {
         List {
@@ -98,12 +100,17 @@ struct ImageProcessView: View {
                                 Image(systemName: "arrow.right")
                                     .foregroundStyle(.secondary)
                                 if let processed = item.image {
-                                    Image(uiImage: processed)
-                                        .resizable()
-                                        .scaledToFit()
-                                        .frame(width: 90, height: 90)
-                                        .background(Color.gray.opacity(0.1))
-                                        .clipShape(RoundedRectangle(cornerRadius: 8))
+                                    Button {
+                                        openViewer(for: item)
+                                    } label: {
+                                        Image(uiImage: processed)
+                                            .resizable()
+                                            .scaledToFit()
+                                            .frame(width: 90, height: 90)
+                                            .background(Color.gray.opacity(0.1))
+                                            .clipShape(RoundedRectangle(cornerRadius: 8))
+                                    }
+                                    .buttonStyle(.plain)
                                 } else {
                                     RoundedRectangle(cornerRadius: 8)
                                         .fill(Color.gray.opacity(0.12))
@@ -118,6 +125,10 @@ struct ImageProcessView: View {
                         .padding(.vertical, 4)
                     }
 
+                    Text("点按结果图可放大查看，左右滑动切换")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+
                     Button {
                         saveAll()
                     } label: {
@@ -128,6 +139,16 @@ struct ImageProcessView: View {
             }
         }
         .navigationTitle("图片处理")
+        .fullScreenCover(
+            isPresented: Binding(
+                get: { viewerImages != nil },
+                set: { if !$0 { viewerImages = nil } }
+            )
+        ) {
+            if let images = viewerImages {
+                PhotoViewer(images: images, initialIndex: viewerIndex)
+            }
+        }
         .alert("保存完成", isPresented: $showSavedAlert) {
             Button("确定", role: .cancel) {}
         } message: {
@@ -204,6 +225,14 @@ struct ImageProcessView: View {
                 processing = false
             }
         }
+    }
+
+    private func openViewer(for item: ProcessedItem) {
+        let validItems = processedItems.filter { $0.image != nil }
+        let images = validItems.compactMap { $0.image }
+        guard !images.isEmpty else { return }
+        viewerImages = images
+        viewerIndex = validItems.firstIndex { $0.id == item.id } ?? 0
     }
 
     private func saveAll() {

@@ -146,11 +146,8 @@ struct ImageProcessView: View {
                 var loaded: [UIImage] = []
                 var failed = 0
                 for item in items {
-                    // 用 UIImage 直接加载，避免 Data 路径对部分格式（HEIC/P3/Live Photo）解码失败。
-                    if let image = try? await item.loadTransferable(type: UIImage.self) {
-                        loaded.append(image)
-                    } else if let data = try? await item.loadTransferable(type: Data.self),
-                              let image = UIImage(data: data) {
+                    if let data = try? await item.loadTransferable(type: Data.self),
+                       let image = UIImage(data: data) {
                         loaded.append(image)
                     } else {
                         failed += 1

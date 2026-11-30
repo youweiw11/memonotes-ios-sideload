@@ -621,13 +621,9 @@ private struct LedgerEditorView: View {
             guard !items.isEmpty else { return }
             Task {
                 for item in items {
-                    var image: UIImage?
-                    if let loaded = try? await item.loadTransferable(type: UIImage.self) {
-                        image = loaded
-                    } else if let data = try? await item.loadTransferable(type: Data.self) {
-                        image = UIImage(data: data)
-                    }
-                    guard let image, let name = ImageFileStore.save(image: image) else { continue }
+                    guard let data = try? await item.loadTransferable(type: Data.self),
+                          let image = UIImage(data: data),
+                          let name = ImageFileStore.save(image: image) else { continue }
                     await MainActor.run {
                         if imagePaths.count < 9 { imagePaths.append(name) } else { ImageFileStore.remove(name) }
                     }

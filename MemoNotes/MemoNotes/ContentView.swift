@@ -8,7 +8,7 @@ struct ContentView: View {
 
     private let tools: [ToolItem] = [
         ToolItem(key: "ledger", name: "记账本", desc: "记录每日收支，自动汇总月度账目", icon: "book.closed", color: .blue),
-        ToolItem(key: "holdings", name: "持仓记账", desc: "记录股票买卖，自动核算成本与盈亏", icon: "chart.line.uptrend.xyaxis", color: .pink),
+        ToolItem(key: "holdings", name: "资本分析", desc: "记录股票买卖，自动核算成本与盈亏", icon: "chart.line.uptrend.xyaxis", color: .pink),
         ToolItem(key: "water", name: "喝水吧", desc: "快捷记录每日饮水，养成喝水好习惯", icon: "drop.fill", color: .cyan),
         ToolItem(key: "memo", name: "备忘录", desc: "随手记下待办与灵感，支持置顶和图片", icon: "note.text", color: .orange),
         ToolItem(key: "image", name: "图片处理", desc: "去阴影、转黑白，生成适合打印的图片", icon: "photo.on.rectangle", color: .green),

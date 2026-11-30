@@ -90,12 +90,17 @@ struct ImageProcessView: View {
                         VStack(alignment: .leading, spacing: 8) {
                             HStack(spacing: 12) {
                                 if let original = item.original {
-                                    Image(uiImage: original)
-                                        .resizable()
-                                        .scaledToFit()
-                                        .frame(width: 90, height: 90)
-                                        .background(Color.gray.opacity(0.1))
-                                        .clipShape(RoundedRectangle(cornerRadius: 8))
+                                    Button {
+                                        openOriginalViewer(for: item)
+                                    } label: {
+                                        Image(uiImage: original)
+                                            .resizable()
+                                            .scaledToFit()
+                                            .frame(width: 90, height: 90)
+                                            .background(Color.gray.opacity(0.1))
+                                            .clipShape(RoundedRectangle(cornerRadius: 8))
+                                    }
+                                    .buttonStyle(.plain)
                                 }
                                 Image(systemName: "arrow.right")
                                     .foregroundStyle(.secondary)
@@ -125,7 +130,7 @@ struct ImageProcessView: View {
                         .padding(.vertical, 4)
                     }
 
-                    Text("点按结果图可放大查看，左右滑动切换")
+                    Text("点按原图或结果图可放大查看，左右滑动切换")
                         .font(.caption)
                         .foregroundStyle(.secondary)
 
@@ -230,6 +235,14 @@ struct ImageProcessView: View {
     private func openViewer(for item: ProcessedItem) {
         let validItems = processedItems.filter { $0.image != nil }
         let images = validItems.compactMap { $0.image }
+        guard !images.isEmpty else { return }
+        viewerImages = images
+        viewerIndex = validItems.firstIndex { $0.id == item.id } ?? 0
+    }
+
+    private func openOriginalViewer(for item: ProcessedItem) {
+        let validItems = processedItems.filter { $0.original != nil }
+        let images = validItems.compactMap { $0.original }
         guard !images.isEmpty else { return }
         viewerImages = images
         viewerIndex = validItems.firstIndex { $0.id == item.id } ?? 0

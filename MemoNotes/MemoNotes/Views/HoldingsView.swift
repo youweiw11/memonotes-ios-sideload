@@ -190,7 +190,7 @@ struct HoldingsView: View {
                 }
             }
         }
-        .navigationTitle("持仓记账")
+        .navigationTitle("资本分析")
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
                 Button {
@@ -226,6 +226,7 @@ struct HoldingsView: View {
                     feeRate: quoteFeeRate,
                     priceNow: quotePriceNow,
                     prevClose: quotePrevClose,
+                    existing: store.quote(for: quoteSymbol),
                     onSave: { quote in store.save(quote: quote) }
                 )
             }
@@ -291,8 +292,11 @@ struct HoldingsView: View {
         // 乱码名称（含 U+FFFD）不再展示，回退到流水里用户填写的名称。
         quoteName = (!stored.isEmpty && !stored.contains("\u{FFFD}")) ? stored : name
         quoteFeeRate = existing.map { HoldingsCalculator.money($0.feeRate) } ?? "0.05"
-        quotePriceNow = existing.map { HoldingsCalculator.money($0.priceNow) } ?? ""
-        quotePrevClose = existing.map { HoldingsCalculator.money($0.prevClose) } ?? ""
+        // 现价/昨收留空表示沿用已有行情；这样只改费率也不会把价格清零。
+        quotePriceNow = existing
+            .map { $0.priceNow > 0 ? HoldingsCalculator.money($0.priceNow) : "" } ?? ""
+        quotePrevClose = existing
+            .map { $0.prevClose > 0 ? HoldingsCalculator.money($0.prevClose) : "" } ?? ""
         showQuoteEditor = true
     }
 
@@ -434,6 +438,7 @@ private struct QuoteEditorView: View {
     let feeRate: String
     let priceNow: String
     let prevClose: String
+    let existing: Quote?
     let onSave: (Quote) -> Void
 
     @State private var feeRateText: String
@@ -447,6 +452,7 @@ private struct QuoteEditorView: View {
         feeRate: String,
         priceNow: String,
         prevClose: String,
+        existing: Quote?,
         onSave: @escaping (Quote) -> Void
     ) {
         self.symbol = symbol
@@ -454,6 +460,7 @@ private struct QuoteEditorView: View {
         self.feeRate = feeRate
         self.priceNow = priceNow
         self.prevClose = prevClose
+        self.existing = existing
         self.onSave = onSave
         _feeRateText = State(initialValue: feeRate)
         _priceNowText = State(initialValue: priceNow)
@@ -472,10 +479,15 @@ private struct QuoteEditorView: View {
             Section("行情与费率") {
                 TextField("费率 %", text: $feeRateText)
                     .keyboardType(.decimalPad)
-                TextField("现价", text: $priceNowText)
+                TextField("现价（留空保留原有价格）", text: $priceNowText)
                     .keyboardType(.decimalPad)
-                TextField("昨收", text: $prevCloseText)
+                TextField("昨收（留空保留原有价格）", text: $prevCloseText)
                     .keyboardType(.decimalPad)
+            }
+            Section {
+                Text("可只填写费率保存。现价/昨收留空则沿用已有行情价格，不会被清零；自动更新也不会覆盖费率。")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
         }
         .navigationTitle("行情费率")
@@ -503,14 +515,26 @@ private struct QuoteEditorView: View {
             error = "费率需在 0 到 100 之间"
             return
         }
-        guard let nowPrice = Double(priceNowText), nowPrice >= 0 else {
-            error = "现价不能为负数"
-            return
+        // 现价/昨收留空表示沿用已有行情，不覆盖、不清零。
+        let nowPrice: Double
+        if priceNowText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            nowPrice = existing?.priceNow ?? 0
+        } else {
+            guard let value = Double(priceNowText), value >= 0 else {
+                error = "现价需为不小于 0 的数字，或留空保留原值"
+                return
+            }
+            nowPrice = value
         }
-        let prev = Double(prevCloseText) ?? 0
-        guard prev >= 0 else {
-            error = "昨收不能为负数"
-            return
+        let prev: Double
+        if prevCloseText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            prev = existing?.prevClose ?? 0
+        } else {
+            guard let value = Double(prevCloseText), value >= 0 else {
+                error = "昨收需为不小于 0 的数字，或留空保留原值"
+                return
+            }
+            prev = value
         }
 
         onSave(Quote(

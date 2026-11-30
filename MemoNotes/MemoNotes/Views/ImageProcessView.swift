@@ -11,6 +11,9 @@ struct ImageProcessView: View {
     @State private var progressText = ""
     @State private var savedCount = 0
     @State private var showSavedAlert = false
+    @State private var loading = false
+    @State private var loadFailedCount = 0
+    @State private var showLoadAlert = false
 
     var body: some View {
         List {
@@ -32,7 +35,16 @@ struct ImageProcessView: View {
                 PhotosPicker(selection: $pickerItems, maxSelectionCount: 9, matching: .images) {
                     Label("选择图片（最多 9 张）", systemImage: "photo.on.rectangle")
                 }
-                .disabled(processing)
+                .disabled(processing || loading)
+
+                if loading {
+                    HStack {
+                        ProgressView()
+                        Text("正在读取图片…")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
 
                 if !originalImages.isEmpty {
                     ScrollView(.horizontal, showsIndicators: false) {
@@ -121,19 +133,36 @@ struct ImageProcessView: View {
         } message: {
             Text("已保存 \(savedCount) 张图片到相册。")
         }
+        .alert("有图片读取失败", isPresented: $showLoadAlert) {
+            Button("确定", role: .cancel) {}
+        } message: {
+            Text("\(loadFailedCount) 张图片无法读取。请确认照片已下载到本机、格式为常见图片（JPEG/PNG/HEIC）后重试。若仍失败，可先在系统相册「共享」→「存储到文件」再重新选择。")
+        }
         .onChange(of: pickerItems) { items in
+            // 关键：清空 pickerItems 会再次触发本回调，若不过滤空数组会把已加载图片覆盖为空。
+            guard !items.isEmpty else { return }
+            loading = true
             Task {
                 var loaded: [UIImage] = []
+                var failed = 0
                 for item in items {
-                    if let data = try? await item.loadTransferable(type: Data.self),
-                       let image = UIImage(data: data) {
+                    // 用 UIImage 直接加载，避免 Data 路径对部分格式（HEIC/P3/Live Photo）解码失败。
+                    if let image = try? await item.loadTransferable(type: UIImage.self) {
                         loaded.append(image)
+                    } else if let data = try? await item.loadTransferable(type: Data.self),
+                              let image = UIImage(data: data) {
+                        loaded.append(image)
+                    } else {
+                        failed += 1
                     }
                 }
                 await MainActor.run {
                     originalImages = loaded
                     processedItems = []
                     progressText = ""
+                    loadFailedCount = failed
+                    showLoadAlert = failed > 0
+                    loading = false
                     pickerItems = []
                 }
             }

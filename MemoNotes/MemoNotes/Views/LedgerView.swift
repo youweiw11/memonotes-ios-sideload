@@ -618,13 +618,18 @@ private struct LedgerEditorView: View {
             Text(errorMessage ?? "")
         }
         .onChange(of: pickerItems) { items in
+            guard !items.isEmpty else { return }
             Task {
                 for item in items {
-                    guard let data = try? await item.loadTransferable(type: Data.self) else { continue }
-                    if let name = ImageFileStore.save(data) {
-                        await MainActor.run {
-                            if imagePaths.count < 9 { imagePaths.append(name) } else { ImageFileStore.remove(name) }
-                        }
+                    var image: UIImage?
+                    if let loaded = try? await item.loadTransferable(type: UIImage.self) {
+                        image = loaded
+                    } else if let data = try? await item.loadTransferable(type: Data.self) {
+                        image = UIImage(data: data)
+                    }
+                    guard let image, let name = ImageFileStore.save(image: image) else { continue }
+                    await MainActor.run {
+                        if imagePaths.count < 9 { imagePaths.append(name) } else { ImageFileStore.remove(name) }
                     }
                 }
                 await MainActor.run { pickerItems = [] }

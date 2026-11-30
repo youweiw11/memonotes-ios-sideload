@@ -16,9 +16,24 @@ enum ImageAlgorithm {
     }
 
     static func rgba(from image: UIImage) -> (data: [UInt8], width: Int, height: Int)? {
-        guard let cg = image.cgImage else { return nil }
+        // 部分图片（如带方向信息的 HEIC、P3 色域）cgImage 为空或已解码像素异常，
+        // 先用渲染器重绘成标准的 RGB UIImage，确保拿到稳定的 cgImage。
+        let normalized: UIImage
+        if let cg = image.cgImage, cg.width > 0, cg.height > 0 {
+            normalized = image
+        } else {
+            let size = image.size
+            guard size.width > 0, size.height > 0 else { return nil }
+            normalized = UIGraphicsImageRenderer(size: size).image { _ in
+                image.draw(in: CGRect(origin: .zero, size: size))
+            }
+        }
+
+        guard let cg = normalized.cgImage else { return nil }
         let width = cg.width
         let height = cg.height
+        guard width > 0, height > 0 else { return nil }
+
         var data = [UInt8](repeating: 0, count: width * height * 4)
         let colorSpace = CGColorSpaceCreateDeviceRGB()
         let bitmapInfo = CGImageAlphaInfo.premultipliedLast.rawValue

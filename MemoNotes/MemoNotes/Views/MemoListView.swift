@@ -173,7 +173,7 @@ private struct MemoDetailView: View {
                         Text(current.displayTitle)
                             .font(.title3.weight(.semibold))
                     }
-                    Text("更新于 \(current.updatedAt.formatted(date: .abbreviated, time: .shortStyle))")
+                    Text("更新于 \(current.updatedAt.formatted(date: .abbreviated, time: .shortened))")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }

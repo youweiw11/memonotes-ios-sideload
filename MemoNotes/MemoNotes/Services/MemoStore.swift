@@ -35,12 +35,23 @@ final class MemoStore: ObservableObject {
 
     func delete(_ memo: Memo) {
         memos.removeAll { $0.id == memo.id }
+        ImageFileStore.removeAll(memo.imagePaths)
         persist()
     }
 
-    /// 按更新时间倒序排列，供界面展示。
+    func togglePin(_ memo: Memo) {
+        guard let index = memos.firstIndex(where: { $0.id == memo.id }) else { return }
+        memos[index].pinned.toggle()
+        memos[index].updatedAt = Date()
+        persist()
+    }
+
+    /// 置顶优先，再按更新时间倒序排列，供界面展示。
     func sortedMemos() -> [Memo] {
-        memos.sorted { $0.updatedAt > $1.updatedAt }
+        memos.sorted { lhs, rhs in
+            if lhs.pinned != rhs.pinned { return lhs.pinned }
+            return lhs.updatedAt > rhs.updatedAt
+        }
     }
 
     private func load() {

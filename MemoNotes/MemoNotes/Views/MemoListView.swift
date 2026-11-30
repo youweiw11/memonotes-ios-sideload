@@ -3,9 +3,9 @@ import SwiftUI
 struct MemoListView: View {
     @EnvironmentObject private var store: MemoStore
 
-    @Binding var searchText: String
-    @Binding var showingEditor: Bool
-    @Binding var editingMemo: Memo?
+    @State private var searchText = ""
+    @State private var showingEditor = false
+    @State private var editingMemo: Memo?
 
     private var filteredMemos: [Memo] {
         let source = store.sortedMemos()
@@ -34,6 +34,12 @@ struct MemoListView: View {
                             } label: {
                                 Label("删除", systemImage: "trash")
                             }
+                            Button {
+                                store.togglePin(memo)
+                            } label: {
+                                Label(memo.pinned ? "取消置顶" : "置顶", systemImage: memo.pinned ? "pin.slash" : "pin")
+                            }
+                            .tint(.orange)
                         }
                     }
                 }
@@ -41,6 +47,7 @@ struct MemoListView: View {
             }
         }
         .navigationTitle("备忘录")
+        .searchable(text: $searchText, prompt: "搜索标题或正文")
         .navigationDestination(for: Memo.self) { memo in
             MemoEditorView(memo: memo) { updated in
                 store.save(updated)
@@ -57,10 +64,7 @@ struct MemoListView: View {
                 .accessibilityLabel("新建备忘录")
             }
         }
-        .sheet(
-            isPresented: $showingEditor,
-            onDismiss: { editingMemo = nil }
-        ) {
+        .sheet(isPresented: $showingEditor, onDismiss: { editingMemo = nil }) {
             NavigationStack {
                 MemoEditorView(memo: editingMemo) { memo in
                     store.save(memo)
@@ -91,8 +95,13 @@ private struct MemoRow: View {
     let memo: Memo
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 5) {
+        VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
+                if memo.pinned {
+                    Image(systemName: "pin.fill")
+                        .font(.caption2)
+                        .foregroundStyle(.orange)
+                }
                 Text(memo.displayTitle)
                     .font(.headline)
                     .lineLimit(1)
@@ -108,6 +117,25 @@ private struct MemoRow: View {
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .lineLimit(2)
+
+            if !memo.imagePaths.isEmpty {
+                HStack(spacing: 6) {
+                    ForEach(memo.imagePaths.prefix(3), id: \.self) { path in
+                        if let image = ImageFileStore.image(for: path) {
+                            Image(uiImage: image)
+                                .resizable()
+                                .scaledToFill()
+                                .frame(width: 44, height: 44)
+                                .clipShape(RoundedRectangle(cornerRadius: 6))
+                        }
+                    }
+                    if memo.imagePaths.count > 3 {
+                        Text("+\(memo.imagePaths.count - 3)")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
         }
         .padding(.vertical, 3)
     }

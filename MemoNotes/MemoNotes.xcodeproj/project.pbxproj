@@ -14,6 +14,24 @@
 		A00000000000000000000024 /* MemoListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000014 /* MemoListView.swift */; };
 		A00000000000000000000025 /* MemoEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000015 /* MemoEditorView.swift */; };
 		A00000000000000000000026 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000016 /* Assets.xcassets */; };
+		A00000000000000000000060 /* LedgerRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000040 /* LedgerRecord.swift */; };
+		A00000000000000000000061 /* WaterRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000041 /* WaterRecord.swift */; };
+		A00000000000000000000062 /* HoldingRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000042 /* HoldingRecord.swift */; };
+		A00000000000000000000063 /* Quote.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000043 /* Quote.swift */; };
+		A00000000000000000000064 /* JSONFileStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000044 /* JSONFileStore.swift */; };
+		A00000000000000000000065 /* ImageFileStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000045 /* ImageFileStore.swift */; };
+		A00000000000000000000066 /* LedgerStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000046 /* LedgerStore.swift */; };
+		A00000000000000000000067 /* WaterStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000047 /* WaterStore.swift */; };
+		A00000000000000000000068 /* HoldingsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000048 /* HoldingsStore.swift */; };
+		A00000000000000000000069 /* DateHelpers.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000049 /* DateHelpers.swift */; };
+		A0000000000000000000006A /* HoldingsCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000004A /* HoldingsCalculator.swift */; };
+		A0000000000000000000006B /* ImageAlgorithm.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000004B /* ImageAlgorithm.swift */; };
+		A0000000000000000000006C /* ShakeDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000004C /* ShakeDetector.swift */; };
+		A0000000000000000000006D /* LedgerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000004D /* LedgerView.swift */; };
+		A0000000000000000000006E /* WaterView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000004E /* WaterView.swift */; };
+		A0000000000000000000006F /* HoldingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000004F /* HoldingsView.swift */; };
+		A00000000000000000000070 /* ImageProcessView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000050 /* ImageProcessView.swift */; };
+		A00000000000000000000071 /* DiceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000051 /* DiceView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -25,6 +43,24 @@
 		A00000000000000000000014 /* MemoListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoListView.swift; sourceTree = "<group>"; };
 		A00000000000000000000015 /* MemoEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoEditorView.swift; sourceTree = "<group>"; };
 		A00000000000000000000016 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		A00000000000000000000040 /* LedgerRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LedgerRecord.swift; sourceTree = "<group>"; };
+		A00000000000000000000041 /* WaterRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaterRecord.swift; sourceTree = "<group>"; };
+		A00000000000000000000042 /* HoldingRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoldingRecord.swift; sourceTree = "<group>"; };
+		A00000000000000000000043 /* Quote.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Quote.swift; sourceTree = "<group>"; };
+		A00000000000000000000044 /* JSONFileStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JSONFileStore.swift; sourceTree = "<group>"; };
+		A00000000000000000000045 /* ImageFileStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageFileStore.swift; sourceTree = "<group>"; };
+		A00000000000000000000046 /* LedgerStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LedgerStore.swift; sourceTree = "<group>"; };
+		A00000000000000000000047 /* WaterStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaterStore.swift; sourceTree = "<group>"; };
+		A00000000000000000000048 /* HoldingsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoldingsStore.swift; sourceTree = "<group>"; };
+		A00000000000000000000049 /* DateHelpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateHelpers.swift; sourceTree = "<group>"; };
+		A0000000000000000000004A /* HoldingsCalculator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoldingsCalculator.swift; sourceTree = "<group>"; };
+		A0000000000000000000004B /* ImageAlgorithm.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageAlgorithm.swift; sourceTree = "<group>"; };
+		A0000000000000000000004C /* ShakeDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShakeDetector.swift; sourceTree = "<group>"; };
+		A0000000000000000000004D /* LedgerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LedgerView.swift; sourceTree = "<group>"; };
+		A0000000000000000000004E /* WaterView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaterView.swift; sourceTree = "<group>"; };
+		A0000000000000000000004F /* HoldingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoldingsView.swift; sourceTree = "<group>"; };
+		A00000000000000000000050 /* ImageProcessView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageProcessView.swift; sourceTree = "<group>"; };
+		A00000000000000000000051 /* DiceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiceView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -49,6 +85,7 @@
 		A00000000000000000000003 /* MemoNotes */ = {
 			isa = PBXGroup;
 			children = (
+				A00000000000000000000080 /* Utilities */,
 				A00000000000000000000010 /* MemoNotesApp.swift */,
 				A00000000000000000000011 /* ContentView.swift */,
 				A00000000000000000000030 /* Models */,
@@ -70,6 +107,10 @@
 		A00000000000000000000030 /* Models */ = {
 			isa = PBXGroup;
 			children = (
+				A00000000000000000000040 /* LedgerRecord.swift */,
+				A00000000000000000000041 /* WaterRecord.swift */,
+				A00000000000000000000042 /* HoldingRecord.swift */,
+				A00000000000000000000043 /* Quote.swift */,
 				A00000000000000000000012 /* Memo.swift */,
 			);
 			path = Models;
@@ -78,6 +119,11 @@
 		A00000000000000000000031 /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				A00000000000000000000044 /* JSONFileStore.swift */,
+				A00000000000000000000045 /* ImageFileStore.swift */,
+				A00000000000000000000046 /* LedgerStore.swift */,
+				A00000000000000000000047 /* WaterStore.swift */,
+				A00000000000000000000048 /* HoldingsStore.swift */,
 				A00000000000000000000013 /* MemoStore.swift */,
 			);
 			path = Services;
@@ -86,10 +132,26 @@
 		A00000000000000000000032 /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				A0000000000000000000004D /* LedgerView.swift */,
+				A0000000000000000000004E /* WaterView.swift */,
+				A0000000000000000000004F /* HoldingsView.swift */,
+				A00000000000000000000050 /* ImageProcessView.swift */,
+				A00000000000000000000051 /* DiceView.swift */,
 				A00000000000000000000014 /* MemoListView.swift */,
 				A00000000000000000000015 /* MemoEditorView.swift */,
 			);
 			path = Views;
+			sourceTree = "<group>";
+		};
+		A00000000000000000000080 /* Utilities */ = {
+			isa = PBXGroup;
+			children = (
+				A00000000000000000000049 /* DateHelpers.swift */,
+				A0000000000000000000004A /* HoldingsCalculator.swift */,
+				A0000000000000000000004B /* ImageAlgorithm.swift */,
+				A0000000000000000000004C /* ShakeDetector.swift */,
+			);
+			path = Utilities;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -169,6 +231,24 @@
 				A00000000000000000000025 /* MemoEditorView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
+				A00000000000000000000060 /* LedgerRecord.swift in Sources */,
+				A00000000000000000000061 /* WaterRecord.swift in Sources */,
+				A00000000000000000000062 /* HoldingRecord.swift in Sources */,
+				A00000000000000000000063 /* Quote.swift in Sources */,
+				A00000000000000000000064 /* JSONFileStore.swift in Sources */,
+				A00000000000000000000065 /* ImageFileStore.swift in Sources */,
+				A00000000000000000000066 /* LedgerStore.swift in Sources */,
+				A00000000000000000000067 /* WaterStore.swift in Sources */,
+				A00000000000000000000068 /* HoldingsStore.swift in Sources */,
+				A00000000000000000000069 /* DateHelpers.swift in Sources */,
+				A0000000000000000000006A /* HoldingsCalculator.swift in Sources */,
+				A0000000000000000000006B /* ImageAlgorithm.swift in Sources */,
+				A0000000000000000000006C /* ShakeDetector.swift in Sources */,
+				A0000000000000000000006D /* LedgerView.swift in Sources */,
+				A0000000000000000000006E /* WaterView.swift in Sources */,
+				A0000000000000000000006F /* HoldingsView.swift in Sources */,
+				A00000000000000000000070 /* ImageProcessView.swift in Sources */,
+				A00000000000000000000071 /* DiceView.swift in Sources */,
 		};
 /* End PBXSourcesBuildPhase section */
 
@@ -226,6 +306,8 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "保存处理后的图片到相册";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "选择图片用于备忘录、记账本和图片处理";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -252,6 +334,8 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "保存处理后的图片到相册";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "选择图片用于备忘录、记账本和图片处理";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

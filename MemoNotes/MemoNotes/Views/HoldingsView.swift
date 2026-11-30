@@ -151,41 +151,42 @@ struct HoldingsView: View {
                             .buttonStyle(.bordered)
                         }
 
-                        if expandedSymbols.contains(item.symbol) {
-                            Divider()
-                            ForEach(item.flows) { flow in
-                                HStack {
-                                    Image(systemName: flow.action == "buy" ? "arrow.down.left" : "arrow.up.right")
-                                        .foregroundStyle(flow.action == "buy" ? upColor : downColor)
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        Text("\(flow.action == "buy" ? "买入" : "卖出") \(flow.shares) 股 @ \(HoldingsCalculator.money(flow.price))")
-                                            .font(.subheadline)
-                                        Text("\(flow.date)\(flow.note.isEmpty ? "" : " · \(flow.note)")")
-                                            .font(.caption)
-                                            .foregroundStyle(.secondary)
-                                    }
-                                    Spacer()
-                                    Button {
-                                        editingRecord = flow
-                                        presetSymbol = ""
-                                        presetName = ""
-                                        showTradeEditor = true
-                                    } label: {
-                                        Image(systemName: "pencil")
-                                    }
-                                    .buttonStyle(.borderless)
+                    }
+                    .padding(.vertical, 4)
+
+                    // 流水作为 Section 内独立的列表行，避免左滑时多个删除按钮叠加显示。
+                    if expandedSymbols.contains(item.symbol) {
+                        ForEach(item.flows) { flow in
+                            HStack {
+                                Image(systemName: flow.action == "buy" ? "arrow.down.left" : "arrow.up.right")
+                                    .foregroundStyle(flow.action == "buy" ? upColor : downColor)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("\(flow.action == "buy" ? "买入" : "卖出") \(flow.shares) 股 @ \(HoldingsCalculator.money(flow.price))")
+                                        .font(.subheadline)
+                                    Text("\(flow.date)\(flow.note.isEmpty ? "" : " · \(flow.note)")")
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
                                 }
-                                .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                                    Button(role: .destructive) {
-                                        store.delete(record: flow)
-                                    } label: {
-                                        Label("删除", systemImage: "trash")
-                                    }
+                                Spacer()
+                                Button {
+                                    editingRecord = flow
+                                    presetSymbol = ""
+                                    presetName = ""
+                                    showTradeEditor = true
+                                } label: {
+                                    Image(systemName: "pencil")
+                                }
+                                .buttonStyle(.borderless)
+                            }
+                            .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                                Button(role: .destructive) {
+                                    store.delete(record: flow)
+                                } label: {
+                                    Label("删除", systemImage: "trash")
                                 }
                             }
                         }
                     }
-                    .padding(.vertical, 4)
                 }
             }
         }
@@ -285,8 +286,10 @@ struct HoldingsView: View {
 
     private func openQuote(symbol: String, name: String) {
         let existing = store.quote(for: symbol)
+        let stored = existing?.name ?? ""
         quoteSymbol = symbol
-        quoteName = existing?.name ?? name
+        // 乱码名称（含 U+FFFD）不再展示，回退到流水里用户填写的名称。
+        quoteName = (!stored.isEmpty && !stored.contains("\u{FFFD}")) ? stored : name
         quoteFeeRate = existing.map { HoldingsCalculator.money($0.feeRate) } ?? "0.05"
         quotePriceNow = existing.map { HoldingsCalculator.money($0.priceNow) } ?? ""
         quotePrevClose = existing.map { HoldingsCalculator.money($0.prevClose) } ?? ""

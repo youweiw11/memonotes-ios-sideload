@@ -38,7 +38,17 @@ final class HoldingsStore: ObservableObject {
     func applyQuotes(_ snapshots: [QuoteSnapshot]) {
         for snapshot in snapshots {
             let existing = quote(for: snapshot.symbol)
-            let name = snapshot.name.isEmpty ? (existing?.name ?? "") : snapshot.name
+            let storedName = existing?.name ?? ""
+            let freshName = snapshot.name.contains("\u{FFFD}") ? "" : snapshot.name
+            // 用户填写的名称优先，行情名称绝不覆盖。
+            // 仅当本地没有名称、或旧名称已是乱码（含替换字符 U+FFFD）时，
+            // 才用本次正确解码的行情名称填补/修正。
+            let name: String
+            if storedName.isEmpty || storedName.contains("\u{FFFD}") {
+                name = freshName.isEmpty ? storedName : freshName
+            } else {
+                name = storedName
+            }
             let item = Quote(
                 symbol: snapshot.symbol,
                 name: name,

@@ -51,8 +51,14 @@ enum HoldingsCalculator {
                 if !flow.name.isEmpty { displayName = flow.name }
             }
 
+            // 用户填写的名称优先；行情名称只作为兜底，且乱码（含 U+FFFD）一律不采用。
             let quote = quoteMap[symbol]
-            if let name = quote?.name, !name.isEmpty { displayName = name }
+            if displayName.isEmpty,
+               let quoteName = quote?.name,
+               !quoteName.isEmpty,
+               !quoteName.contains("\u{FFFD}") {
+                displayName = quoteName
+            }
             let feeRate = quote?.feeRate ?? 0
             let fee = min(max(feeRate, 0), 99.999) / 100
             let totalCost = buyAmount * (1 + fee) - sellAmount * (1 - fee)

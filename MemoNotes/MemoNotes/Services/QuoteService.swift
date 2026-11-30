@@ -58,10 +58,30 @@ enum QuoteService {
             throw QuoteFetchError.badResponse
         }
 
-        // 腾讯行情返回 GBK 文本；0x80000622 对应 GBK_95 的 NSStringEncoding。
-        let gbk = String.Encoding(rawValue: 0x80000622)
-        let text = String(data: data, encoding: gbk) ?? String(decoding: data, as: UTF8.self)
+        let text = decodeTencentText(data)
         return parse(text: text, symbols: unique)
+    }
+
+    /// 腾讯行情返回 GBK/GB18030 文本。按候选编码严格解码；
+    /// 不使用宽松 UTF-8 回退——否则中文会被解成乱码并覆盖用户填写的名称。
+    private static func decodeTencentText(_ data: Data) -> String {
+        let gb18030 = CFStringConvertEncodingToNSStringEncoding(
+            CFStringEncoding(CFStringEncodings.GB_18030_2000.rawValue)
+        )
+        let gbk95 = CFStringConvertEncodingToNSStringEncoding(
+            CFStringEncoding(CFStringEncodings.GBK_95.rawValue)
+        )
+        let candidates: [String.Encoding] = [
+            String.Encoding(rawValue: gb18030),
+            String.Encoding(rawValue: gbk95),
+            .utf8
+        ]
+        for encoding in candidates {
+            if let text = String(data: data, encoding: encoding), !text.contains("\u{FFFD}") {
+                return text
+            }
+        }
+        return ""
     }
 
     private static func parse(text: String, symbols: [String]) -> [QuoteSnapshot] {

@@ -117,40 +117,37 @@ struct LedgerView: View {
                     .font(.caption)
 
                     ForEach(group.items) { record in
-                        HStack(alignment: .top, spacing: 10) {
-                            Image(systemName: record.type == "income" ? "arrow.down.left.circle.fill" : "arrow.up.right.circle.fill")
-                                .foregroundStyle(record.type == "income" ? .orange : .green)
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text(record.category)
-                                    .font(.headline)
-                                if !record.note.isEmpty {
-                                    Text(record.note)
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                }
-                                if !record.imagePaths.isEmpty {
-                                    HStack(spacing: 4) {
-                                        ForEach(record.imagePaths.prefix(3), id: \.self) { path in
-                                            if let image = ImageFileStore.image(for: path) {
-                                                Image(uiImage: image)
-                                                    .resizable()
-                                                    .scaledToFill()
-                                                    .frame(width: 32, height: 32)
-                                                    .clipShape(RoundedRectangle(cornerRadius: 5))
+                        NavigationLink(value: record) {
+                            HStack(alignment: .top, spacing: 10) {
+                                Image(systemName: record.type == "income" ? "arrow.down.left.circle.fill" : "arrow.up.right.circle.fill")
+                                    .foregroundStyle(record.type == "income" ? .orange : .green)
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text(record.category)
+                                        .font(.headline)
+                                    if !record.note.isEmpty {
+                                        Text(record.note)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if !record.imagePaths.isEmpty {
+                                        HStack(spacing: 4) {
+                                            ForEach(record.imagePaths.prefix(3), id: \.self) { path in
+                                                if let image = ImageFileStore.image(for: path) {
+                                                    Image(uiImage: image)
+                                                        .resizable()
+                                                        .scaledToFill()
+                                                        .frame(width: 32, height: 32)
+                                                        .clipShape(RoundedRectangle(cornerRadius: 5))
+                                                }
                                             }
                                         }
                                     }
                                 }
+                                Spacer()
+                                Text("\(record.type == "income" ? "+" : "-")\(HoldingsCalculator.money(record.amount))")
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(record.type == "income" ? .orange : .green)
                             }
-                            Spacer()
-                            Text("\(record.type == "income" ? "+" : "-")\(HoldingsCalculator.money(record.amount))")
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(record.type == "income" ? .orange : .green)
-                        }
-                        .contentShape(Rectangle())
-                        .onTapGesture {
-                            editingRecord = record
-                            showEditor = true
                         }
                         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                             Button(role: .destructive) {
@@ -171,6 +168,17 @@ struct LedgerView: View {
             }
         }
         .navigationTitle("记账本")
+        .navigationDestination(for: LedgerRecord.self) { record in
+            LedgerDetailView(
+                record: record,
+                expenseCategories: expenseCategories,
+                incomeCategories: incomeCategories,
+                onSave: { updated in
+                    store.save(updated)
+                    activeMonth = String(updated.date.prefix(7))
+                }
+            )
+        }
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
                 Button {
@@ -225,6 +233,273 @@ private struct Metric: View {
         .frame(maxWidth: .infinity)
     }
 }
+
+// MARK: - 查看模式（只读详情）
+
+private struct LedgerDetailView: View {
+    @EnvironmentObject private var store: LedgerStore
+    @Environment(\.dismiss) private var dismiss
+
+    let record: LedgerRecord
+    let expenseCategories: [String]
+    let incomeCategories: [String]
+    let onSave: (LedgerRecord) -> Void
+
+    @State private var showEditor = false
+    @State private var showDeleteConfirm = false
+    @State private var viewerPaths: [String]?
+    @State private var viewerIndex = 0
+
+    /// 从 store 读取最新记录，编辑保存后详情会自动刷新。
+    private var current: LedgerRecord {
+        store.records.first { $0.id == record.id } ?? record
+    }
+
+    var body: some View {
+        List {
+            Section {
+                HStack(alignment: .firstTextBaseline) {
+                    Label(current.type == "income" ? "收入" : "支出",
+                          systemImage: current.type == "income" ? "arrow.down.left.circle.fill" : "arrow.up.right.circle.fill")
+                        .foregroundStyle(current.type == "income" ? .orange : .green)
+                    Spacer()
+                    Text("\(current.type == "income" ? "+" : "-")\(HoldingsCalculator.money(current.amount))")
+                        .font(.title2.weight(.bold))
+                        .foregroundStyle(current.type == "income" ? .orange : .green)
+                }
+                DetailRow(title: "分类", value: current.category)
+                DetailRow(title: "日期", value: current.date)
+            }
+
+            if !current.note.isEmpty {
+                Section("备注") {
+                    Text(current.note)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+
+            if !current.imagePaths.isEmpty {
+                Section("图片（\(current.imagePaths.count)）") {
+                    LazyVGrid(
+                        columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3),
+                        spacing: 8
+                    ) {
+                        ForEach(Array(current.imagePaths.enumerated()), id: \.offset) { index, path in
+                            if let image = ImageFileStore.image(for: path) {
+                                Button {
+                                    viewerPaths = current.imagePaths
+                                    viewerIndex = index
+                                } label: {
+                                    Image(uiImage: image)
+                                        .resizable()
+                                        .scaledToFill()
+                                        .frame(height: 90)
+                                        .frame(maxWidth: .infinity)
+                                        .clipped()
+                                        .clipShape(RoundedRectangle(cornerRadius: 8))
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                    }
+                    .padding(.vertical, 4)
+                    Text("点按图片可放大查看")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            Section {
+                Button(role: .destructive) {
+                    showDeleteConfirm = true
+                } label: {
+                    HStack {
+                        Spacer()
+                        Text("删除账目")
+                        Spacer()
+                    }
+                }
+            }
+        }
+        .navigationTitle("账目详情")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Button("编辑") { showEditor = true }
+            }
+        }
+        .sheet(isPresented: $showEditor) {
+            NavigationStack {
+                LedgerEditorView(
+                    record: current,
+                    expenseCategories: expenseCategories,
+                    incomeCategories: incomeCategories,
+                    onSave: onSave
+                )
+            }
+        }
+        .fullScreenCover(
+            isPresented: Binding(
+                get: { viewerPaths != nil },
+                set: { if !$0 { viewerPaths = nil } }
+            )
+        ) {
+            if let paths = viewerPaths {
+                LedgerImageViewer(paths: paths, initialIndex: viewerIndex)
+            }
+        }
+        .confirmationDialog("删除这条账目？", isPresented: $showDeleteConfirm, titleVisibility: .visible) {
+            Button("删除", role: .destructive) {
+                let item = current
+                ImageFileStore.removeAll(item.imagePaths)
+                store.delete(item)
+                dismiss()
+            }
+            Button("取消", role: .cancel) {}
+        }
+    }
+}
+
+private struct DetailRow: View {
+    let title: String
+    let value: String
+
+    var body: some View {
+        HStack {
+            Text(title).foregroundStyle(.secondary)
+            Spacer()
+            Text(value)
+        }
+    }
+}
+
+// MARK: - 图片放大查看器
+
+private struct LedgerImageViewer: View {
+    let paths: [String]
+    let initialIndex: Int
+
+    @Environment(\.dismiss) private var dismiss
+    @State private var selection: Int
+    @State private var showSaved = false
+
+    init(paths: [String], initialIndex: Int) {
+        self.paths = paths
+        self.initialIndex = initialIndex
+        _selection = State(initialValue: initialIndex)
+    }
+
+    var body: some View {
+        ZStack {
+            Color.black.ignoresSafeArea()
+
+            TabView(selection: $selection) {
+                ForEach(Array(paths.enumerated()), id: \.offset) { index, path in
+                    ZoomableImageView(image: ImageFileStore.image(for: path))
+                        .tag(index)
+                }
+            }
+            .tabViewStyle(.page(indexDisplayMode: .never))
+
+            VStack {
+                HStack {
+                    Button { dismiss() } label: {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 18, weight: .semibold))
+                            .foregroundStyle(.white)
+                            .frame(width: 40, height: 40)
+                            .contentShape(Rectangle())
+                    }
+                    Spacer()
+                    Text("\(selection + 1) / \(paths.count)")
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(.white)
+                    Spacer()
+                    Button { saveCurrent() } label: {
+                        Image(systemName: "square.and.arrow.down")
+                            .font(.system(size: 18, weight: .semibold))
+                            .foregroundStyle(.white)
+                            .frame(width: 40, height: 40)
+                            .contentShape(Rectangle())
+                    }
+                }
+                .padding(.horizontal, 12)
+                .padding(.top, 8)
+
+                Spacer()
+
+                Text("左右滑动切换 · 双指缩放")
+                    .font(.caption)
+                    .foregroundStyle(.white.opacity(0.7))
+                    .padding(.bottom, 20)
+            }
+        }
+        .alert("已保存到相册", isPresented: $showSaved) {
+            Button("好", role: .cancel) {}
+        }
+    }
+
+    private func saveCurrent() {
+        guard paths.indices.contains(selection),
+              let image = ImageFileStore.image(for: paths[selection]) else { return }
+        UIImageWriteToSavedPhotosAlbum(image, nil, nil, nil)
+        showSaved = true
+    }
+}
+
+private struct ZoomableImageView: View {
+    let image: UIImage?
+
+    @State private var scale: CGFloat = 1
+    @State private var lastScale: CGFloat = 1
+    @State private var offset: CGSize = .zero
+    @State private var lastOffset: CGSize = .zero
+
+    var body: some View {
+        Group {
+            if let image {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFit()
+                    .scaleEffect(scale)
+                    .offset(offset)
+                    .gesture(
+                        MagnificationGesture()
+                            .onChanged { value in
+                                scale = min(max(lastScale * value, 1), 6)
+                            }
+                            .onEnded { _ in
+                                lastScale = scale
+                                if scale <= 1.01 {
+                                    scale = 1
+                                    lastScale = 1
+                                    offset = .zero
+                                    lastOffset = .zero
+                                }
+                            }
+                    )
+                    .simultaneousGesture(
+                        DragGesture()
+                            .onChanged { value in
+                                guard scale > 1 else { return }
+                                offset = CGSize(
+                                    width: lastOffset.width + value.translation.width,
+                                    height: lastOffset.height + value.translation.height
+                                )
+                            }
+                            .onEnded { _ in lastOffset = offset }
+                    )
+            } else {
+                Image(systemName: "photo")
+                    .font(.system(size: 48))
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+// MARK: - 编辑模式
 
 private struct LedgerEditorView: View {
     @Environment(\.dismiss) private var dismiss

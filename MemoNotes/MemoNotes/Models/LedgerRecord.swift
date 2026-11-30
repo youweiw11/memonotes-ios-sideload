@@ -1,6 +1,6 @@
 import Foundation
 
-struct LedgerRecord: Identifiable, Codable, Equatable {
+struct LedgerRecord: Identifiable, Codable, Equatable, Hashable {
     var id: UUID
     var type: String
     var amount: Double
